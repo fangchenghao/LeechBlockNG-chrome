@@ -28,7 +28,6 @@ function initForm(numSets) {
 	let rowHTML = $("#statsRow1").html();
 	for (let set = 2; set <= gNumSets; set++) {
 		let nextRowHTML = rowHTML
-				.replace(/(Block Set) 1/g, `$1 ${set}`)
 				.replace(/id="(\w+)1"/g, `id="$1${set}"`);
 		$("#statsTable").append(`<tr id="statsRow${set}">${nextRowHTML}</tr>`);
 	}
@@ -84,9 +83,7 @@ function refreshPage() {
 
 			updateRolloverTime(timedata, limitMins, limitPeriod, periodStart);
 
-			if (setName) {
-				getElement(`blockSetName${set}`).innerText = setName;
-			}
+			getElement(`blockSetName${set}`).innerText = setName || getBlockSetLabel(set);
 
 			let fs = getFormattedStats(now, timedata);
 			getElement(`startTime${set}`).innerText = fs.startTime;

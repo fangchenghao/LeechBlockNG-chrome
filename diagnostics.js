@@ -82,43 +82,27 @@ function testURL() {
 	let numSets = gOptions["numSets"];
 	for (let set = 1; set <= numSets; set++) {
 		// Add header
-		let setName = gOptions[`setName${set}`];
-		let header = setName
-			? `====== Block Set ${set} (${setName})\n`
-			: `====== Block Set ${set}\n`;
-		results += header;
+		results += "====== " + getBlockSetLabel(set, gOptions[`setName${set}`]) + "\n";
 
 		// Add result for block
 		let blockRE = gOptions[`regexpBlock${set}`] || gOptions[`blockRE${set}`];
 		if (blockRE) {
 			let res = new RegExp(blockRE, "i").exec(url);
-			if (res) {
-				results += `BLOCK: ${res[0]}\n`;
-			} else {
-				results += "BLOCK: -\n";
-			}
+			results += browser.i18n.getMessage("diagnosticBlock") + ": " + (res ? res[0] : "-") + "\n";
 		}
 
 		// Add result for allow
 		let allowRE = gOptions[`regexpAllow${set}`] || gOptions[`allowRE${set}`];
 		if (allowRE) {
 			let res = new RegExp(allowRE, "i").exec(url);
-			if (res) {
-				results += `ALLOW: ${res[0]}\n`;
-			} else {
-				results += "ALLOW: -\n";
-			}
+			results += browser.i18n.getMessage("diagnosticAllow") + ": " + (res ? res[0] : "-") + "\n";
 		}
 
 		// Add result for refer
 		let referRE = gOptions[`referRE${set}`];
 		if (referRE) {
 			let res = new RegExp(referRE, "i").exec(url);
-			if (res) {
-				results += `REFER: ${res[0]}\n`;
-			} else {
-				results += "REFER: -\n";
-			}
+			results += browser.i18n.getMessage("diagnosticRefer") + ": " + (res ? res[0] : "-") + "\n";
 		}
 
 		results += "\n";
@@ -136,7 +120,7 @@ $("div[id^='alert']").dialog({
 	modal: true,
 	width: 500,
 	buttons: {
-		OK: function () { $(this).dialog("close"); }
+		[dialogOKLabel]: function () { $(this).dialog("close"); }
 	}
 });
 

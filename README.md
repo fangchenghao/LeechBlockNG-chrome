@@ -1,4 +1,20 @@
-# LeechBlock NG for Chrome
+# LeechBlock NG 中文版
+
+这是 LeechBlock NG 的个人开发分支。Chrome 界面语言为简体中文时，设置、统计、强制锁定、临时解锁、规则诊断和右键菜单会显示中文。[上游 Chrome 项目](https://github.com/proginosko/LeechBlockNG-chrome)
+
+## 在桌面 Chrome 中使用
+
+1. 克隆此仓库，或下载并解压 GitHub 上的 ZIP 文件。
+2. 打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」。
+3. 选择包含 `manifest.json` 的仓库目录，打开扩展的「设置」开始配置。
+
+要沿用原版规则，可在原版的通用设置中导出文本文件，在中文版的「通用设置 → 导出与导入」中导入，然后点击「保存设置」。
+
+本地开发时，在此目录执行 `git pull --ff-only` 获取更新，再到 `chrome://extensions` 点击本扩展的「重新加载」。商店安装的扩展按各自的扩展 ID 接收更新。[Chrome 更新说明](https://developer.chrome.com/docs/webstore/update)
+
+更改界面文字后，可运行 `python3 tests/test_localization.py` 检查翻译键、变量占位符和下拉选项的存储值。
+
+## 上游项目
 
 [![Awesome Humane Tech](https://raw.githubusercontent.com/humanetech-community/awesome-humane-tech/main/humane-tech-badge.svg?sanitize=true)](https://github.com/humanetech-community/awesome-humane-tech)
 
@@ -8,6 +24,6 @@ LeechBlock NG (Next Generation) is a simple productivity tool designed to block 
 
 **Contributors:** Dario Kolac (graphics) & Robert Gützkow (graphics)
 
-Note that the latest version of [jQuery UI](https://jqueryui.com/) should be installed in the subfolder `jquery-ui`.
+本分支在 `jquery-ui/` 中附带运行界面所需的 jQuery UI 1.14.2、jQuery 3.7.1 和相应许可证。[jQuery UI 官方发行包](https://jqueryui.com/resources/download/jquery-ui-1.14.2.zip)
 
 **Policy on PRs:** I'm happy to consider PRs, but unless they're relatively simple (e.g., bug fixes or UI tweaks) it will take me some time to review and test them, and even then I may decide not to approve them. Please understand that LeechBlock is just a hobby for me, and I have very little time even to develop my own code, never mind other people's code! If you want to fork LeechBlock and release your own version, you're more than welcome.

@@ -6,7 +6,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<title>LeechBlock Statistics</title>
+		<title data-i18n="statisticsTitle">LeechBlock Statistics</title>
 		<link href="/jquery-ui/jquery-ui.min.css" rel="stylesheet">
 		<link href="/options.css" rel="stylesheet">
 		<link href="/icons/leechblock32.ico" rel="icon" type="image/x-icon">
@@ -21,29 +21,29 @@
 			<form id="form" style="display: none;">
 
 				<fieldset class="ui-widget ui-widget-content">
-					<legend>LeechBlock Statistics</legend>
+					<legend data-i18n="statisticsTitle">LeechBlock Statistics</legend>
 					<table id="statsTable" border="1" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
 						<tr id="statsRow0">
-							<th>Block Set</th>
-							<th>Start Date/Time</th>
-							<th>Time Spent<br>Since Start</th>
-							<th>Time Spent<br>Per Week</th>
-							<th>Time Spent<br>Per Day</th>
-							<th>Time Left in<br>Limit Period</th>
-							<th>Rollover Time</th>
-							<th>Lockdown<br>End Time</th>
-							<th><button id="restartAll" type="button">Restart All</button></th>
+							<th data-i18n="blockSetHeading">Block Set</th>
+							<th data-i18n="trackingStart">Start Date/Time</th>
+							<th><span data-i18n="timeSpent">Time Spent</span><br><span data-i18n="sinceStart">Since Start</span></th>
+							<th><span data-i18n="timeSpent">Time Spent</span><br><span data-i18n="perWeek">Per Week</span></th>
+							<th><span data-i18n="timeSpent">Time Spent</span><br><span data-i18n="perDay">Per Day</span></th>
+							<th><span data-i18n="timeLeft">Time Left in</span><br><span data-i18n="limitPeriod">Limit Period</span></th>
+							<th data-i18n="rolloverTime">Rollover Time</th>
+							<th><span data-i18n="lockdownHeading">Lockdown</span><br><span data-i18n="endTime">End Time</span></th>
+							<th><button id="restartAll" type="button" data-i18n="restartAll">Restart All</button></th>
 						</tr>
 						<tr id="statsRow1">
 							<td id="blockSetName1">Block Set 1</td>
-							<td id="startTime1">N/A</td>
-							<td id="totalTime1">N/A</td>
-							<td id="perWeekTime1">N/A</td>
-							<td id="perDayTime1">N/A</td>
-							<td id="timeLeft1">N/A</td>
-							<td id="rolloverTime1">N/A</td>
-							<td id="ldEndTime1">N/A</td>
-							<td><button id="restart1" type="button">Restart</button></td>
+							<td id="startTime1" data-i18n="notApplicable">N/A</td>
+							<td id="totalTime1" data-i18n="notApplicable">N/A</td>
+							<td id="perWeekTime1" data-i18n="notApplicable">N/A</td>
+							<td id="perDayTime1" data-i18n="notApplicable">N/A</td>
+							<td id="timeLeft1" data-i18n="notApplicable">N/A</td>
+							<td id="rolloverTime1" data-i18n="notApplicable">N/A</td>
+							<td id="ldEndTime1" data-i18n="notApplicable">N/A</td>
+							<td><button id="restart1" type="button" data-i18n="restartStats">Restart</button></td>
 						</tr>
 					</table>
 				</fieldset>
@@ -54,6 +54,7 @@
 
 		<script src="/jquery-ui/external/jquery/jquery.js"></script>
 		<script src="/jquery-ui/jquery-ui.min.js"></script>
+		<script src="/page-i18n.js"></script>
 		<script src="/common.js"></script>
 		<script src="/stats.js"></script>
 

@@ -52,16 +52,11 @@ function refreshPage() {
 		setTheme(options["theme"]);
 
 		// Update drop-down list of block sets
-		let blockSetHTML = "";
+		const selector = getElement("blockSet");
 		for (let set = 1; set <= numSets; set++) {
-			blockSetHTML += `<option value="${set}">Block Set ${set}`;
-			let setName = options[`setName${set}`];
-			if (setName) {
-				blockSetHTML += ` (${setName})`;
-			}
-			blockSetHTML += "</option>";
+			const label = getBlockSetLabel(set, options[`setName${set}`]);
+			selector.add(new Option(label, set));
 		}
-		$("#blockSet").html(blockSetHTML);
 
 		$("#form").show();
 	}
@@ -114,7 +109,7 @@ $("div[id^='alert']").dialog({
 	modal: true,
 	width: 500,
 	buttons: {
-		OK: function () { $(this).dialog("close"); }
+		[dialogOKLabel]: function () { $(this).dialog("close"); }
 	}
 });
 

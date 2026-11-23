@@ -29,7 +29,6 @@ function initForm(numSets) {
 	let blockSetHTML = $("#blockSets").html();
 	for (let set = 2; set <= gNumSets; set++) {
 		let nextSetHTML = blockSetHTML
-				.replace(/(Block Set) 1/g, `$1 ${set}`)
 				.replace(/(id|for)="(\w+)1"/g, `$1="$2${set}"`);
 		$("#blockSets").append(nextSetHTML);
 	}
@@ -84,11 +83,8 @@ function refreshPage() {
 				getElement(`blockSet${set}`).checked = lockdown;
 			}
 
-			// Append custom set name to check box label (if specified)
-			let setName = options[`setName${set}`];
-			if (setName) {
-				getElement(`blockSetLabel${set}`).innerText += ` (${setName})`;
-			}
+			const label = getBlockSetLabel(set, options[`setName${set}`]);
+			getElement(`blockSetLabel${set}`).textContent = browser.i18n.getMessage("lockdownGroupSites", label);
 		}
 
 		$("#form").show();
@@ -179,7 +175,7 @@ $("div[id^='alert']").dialog({
 	modal: true,
 	width: 500,
 	buttons: {
-		OK: function () { $(this).dialog("close"); }
+		[dialogOKLabel]: function () { $(this).dialog("close"); }
 	}
 });
 

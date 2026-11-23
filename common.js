@@ -582,6 +582,12 @@ function setTheme(theme) {
 	}
 }
 
+// Include the group number even when a group has a custom name.
+function getBlockSetLabel(set, name) {
+	const label = browser.i18n.getMessage("blockSetNumber", String(set));
+	return name ? label + " (" + name + ")" : label;
+}
+
 // Get localized version of extension page
 //
 function getLocalizedURL(url) {

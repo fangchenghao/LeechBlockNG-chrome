@@ -65,7 +65,6 @@ function initForm(numSets) {
 	let setHTML = $("#blockSet1").html();
 	for (let set = 2; set <= gNumSets; set++) {
 		let nextTabHTML = tabHTML
-				.replace(/(Block Set) 1/g, `$1 ${set}`)
 				.replace(/(id|href)="(#?\w+)1"/g, `$1="$2${set}"`);
 		let nextSetHTML = setHTML
 				.replace(/(id|for)="(\w+)1"/g, `$1="$2${set}"`);
@@ -225,7 +224,7 @@ function showSimplifiedOptions(simplify) {
 // Update block set name on tab
 //
 function updateBlockSetName(set, name) {
-	getElement(`blockSetName${set}`).innerText = name ? name : `Block Set ${set}`;
+	getElement(`blockSetName${set}`).innerText = name || getBlockSetLabel(set);
 }
 
 // Update show/hide password page options
@@ -1306,7 +1305,7 @@ function updateMoveSetButtons() {
 function initAccessControlPrompt(prompt) {
 	// Create functions for buttons
 	let dialogButtons = {
-		OK: function () {
+		[dialogOKLabel]: function () {
 			let input = $(`#${prompt}Input`);
 			if (hashCode32(input.val()) == gAccessHashCode) {
 				gAccessConfirmed = true;
@@ -1318,7 +1317,7 @@ function initAccessControlPrompt(prompt) {
 				input.focus();
 			}
 		},
-		Cancel: function () {
+		[dialogCancelLabel]: function () {
 			$(`#${prompt}`).dialog("close");
 		}
 	};
@@ -1336,7 +1335,7 @@ function initAccessControlPrompt(prompt) {
 	$(`#${prompt}Input`).keydown(
 		function (event) {
 			if (event.which == 13) {
-				dialogButtons.OK();
+				dialogButtons[dialogOKLabel]();
 			}
 		}
 	);
@@ -1372,7 +1371,7 @@ $("div[id^='alert']").dialog({
 	modal: true,
 	width: 600,
 	buttons: {
-		OK: function () { $(this).dialog("close"); }
+		[dialogOKLabel]: function () { $(this).dialog("close"); }
 	}
 });
 

@@ -5,9 +5,9 @@
 const browser = chrome;
 
 const LIMIT_PERIOD = {
-	"3600": "this hour",
-	"86400": "today",
-	"604800": "this week"
+	"3600": browser.i18n.getMessage("thisHour"),
+	"86400": browser.i18n.getMessage("today"),
+	"604800": browser.i18n.getMessage("thisWeek")
 };
 
 function log(message) { console.log("[LBNG] " + message); }
@@ -85,8 +85,9 @@ function initializePage() {
 			let now = Math.floor(Date.now() / 1000) + (gClockOffset * 60);
 			let periodStart = getTimePeriodStart(now, orlp);
 			if (orlps == periodStart && gOverrideLimitLeft == 0) {
-				$("#alertLimitNum").html(orln);
-				$("#alertLimitReachedPeriod").html(gOverrideLimitPeriod);
+				$("#alertLimitReachedText").text(browser.i18n.getMessage(
+					"overrideLimitReachedText", [String(orln), gOverrideLimitPeriod]
+				));
 				$("#alertLimitReached").dialog("open");
 				return;
 			} else if (orlps != periodStart) {
@@ -98,12 +99,7 @@ function initializePage() {
 		let numSets = +options["numSets"];
 		for (let set = 1; set <= numSets; set++) {
 			if (options[`allowOverride${set}`]) {
-				let setName = options[`setName${set}`];
-				if (setName) {
-					gOverrideSetNames.push(`Block Set ${set} (${setName})`);
-				} else {
-					gOverrideSetNames.push(`Block Set ${set}`);
-				}
+				gOverrideSetNames.push(getBlockSetLabel(set, options[`setName${set}`]));
 			}
 		}
 
@@ -293,12 +289,19 @@ function activateOverride() {
 		if (gOverrideSetNames.length > 0) {
 			$("#alertOverrideNoSets").hide();
 			$("#alertOverrideSets").show();
-			$("#alertOverrideSetList").html("<ul><li>" + gOverrideSetNames.join("</li><li>") + "</li></ul>");
+			const list = document.createElement("ul");
+			for (const name of gOverrideSetNames) {
+				const item = document.createElement("li");
+				item.textContent = name;
+				list.append(item);
+			}
+			getElement("alertOverrideSetList").replaceChildren(list);
 		}
 		if (gOverrideLimit) {
 			$("#alertOverrideLimit").show();
-			$("#alertLimitLeft").html(gOverrideLimitLeft - 1);
-			$("#alertLimitPeriod").html(gOverrideLimitPeriod);
+			$("#alertOverrideLimit").text(browser.i18n.getMessage(
+				"overridesRemainingText", [String(gOverrideLimitLeft - 1), gOverrideLimitPeriod]
+			));
 		}
 		$("#alertOverrideActivated").dialog("open");
 	} else {
@@ -312,7 +315,7 @@ function activateOverride() {
 function initAccessControlPrompt(prompt) {
 	// Create functions for buttons
 	let dialogButtons = {
-		OK: function () {
+		[dialogOKLabel]: function () {
 			let input = $(`#${prompt}Input`);
 			if (hashCode32(input.val()) == gAccessHashCode) {
 				gAccessConfirmed = true;
@@ -330,7 +333,7 @@ function initAccessControlPrompt(prompt) {
 				input.focus();
 			}
 		},
-		Cancel: function () {
+		[dialogCancelLabel]: function () {
 			$(`#${prompt}`).dialog("close");
 		}
 	};
@@ -348,7 +351,7 @@ function initAccessControlPrompt(prompt) {
 	$(`#${prompt}Input`).keydown(
 		function (event) {
 			if (event.which == 13) {
-				dialogButtons.OK();
+				dialogButtons[dialogOKLabel]();
 			}
 		}
 	);
@@ -362,7 +365,7 @@ $("div[id^='alert']").dialog({
 	modal: true,
 	width: 500,
 	buttons: {
-		OK: function () { $(this).dialog("close"); }
+		[dialogOKLabel]: function () { $(this).dialog("close"); }
 	}
 });
 $("#alertLimitReached").dialog({

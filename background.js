@@ -836,12 +836,8 @@ function checkWarning(id) {
 			gTabs[id].warned = true;
 
 			// Send message to tab
-			let text = `Sites in Block Set ${set}`;
-			let setName = gOptions[`setName${set}`];
-			if (setName) {
-				text += ` (${setName})`;
-			}
-			text += ` will be blocked in ${secsLeft} seconds.`;
+			const label = getBlockSetLabel(set, gOptions[`setName${set}`]);
+			const text = browser.i18n.getMessage("blockWarning", [label, String(secsLeft)]);
 			let message = {
 				type: "alert",
 				text: text
