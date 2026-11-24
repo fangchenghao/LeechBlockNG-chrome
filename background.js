@@ -36,6 +36,7 @@ var gAllFocused = false;
 var gUseDocFocus = true;
 var gOverrideIcon = false;
 var gSaveSecsCount = 0;
+const pendingPageLoads = new Map();
 
 // Initialize object to track tab (returns false if already initialized)
 //
@@ -233,6 +234,13 @@ function retrieveOptions(update) {
 		for (let set = 1; set <= gNumSets; set++) {
 			gSavedTimeData[set] = gOptions[`timedata${set}`].toString();
 		}
+
+		// A page that finished loading during startup still needs its first
+		// navigation check, including sets that only block on navigation.
+		for (const tab of pendingPageLoads.values()) {
+			handleTabUpdated(tab.id, { url: tab.url, status: "complete" }, tab);
+		}
+		pendingPageLoads.clear();
 	}
 
 	function onError(error) {
@@ -1881,7 +1889,15 @@ function handleTabUpdated(tabId, changeInfo, tab) {
 
 	initTab(tabId);
 
+	if (changeInfo.url) {
+		gTabs[tabId].url = getCleanURL(changeInfo.url);
+	}
 	if (!gGotOptions) {
+		if (changeInfo.status === "loading") {
+			pendingPageLoads.delete(tabId);
+		} else if (changeInfo.status === "complete" || pendingPageLoads.has(tabId)) {
+			pendingPageLoads.set(tabId, tab);
+		}
 		return;
 	}
 
@@ -1890,10 +1906,6 @@ function handleTabUpdated(tabId, changeInfo, tab) {
 
 	gTabs[tab.id].incog = tab.incognito;
 	gTabs[tab.id].audible = tab.audible;
-
-	if (changeInfo.url) {
-		gTabs[tabId].url = getCleanURL(changeInfo.url);
-	}
 
 	if (changeInfo.status && changeInfo.status == "complete") {
 		clockPageTime(tab.id, true, focus);
@@ -1937,6 +1949,7 @@ function handleTabActivated(activeInfo) {
 function handleTabRemoved(tabId, removeInfo) {
 	//log("handleTabRemoved: " + tabId);
 
+	pendingPageLoads.delete(tabId);
 	if (!gGotOptions) {
 		return;
 	}
@@ -1960,6 +1973,7 @@ function handleBeforeNavigate(navDetails) {
 	initTab(tabId);
 
 	if (!gGotOptions) {
+		if (navDetails.frameId === 0) pendingPageLoads.delete(tabId);
 		return;
 	}
 

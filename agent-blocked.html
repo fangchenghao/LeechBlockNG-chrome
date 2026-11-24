@@ -5,15 +5,19 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="light dark">
 	<title data-i18n="agentBlocked">This site is blocked</title>
+	<link rel="stylesheet" href="/actions/actions.css">
 	<style>
-		body { margin: 14vh auto; max-width: 36rem; padding: 0 2rem; font: 1.1rem/1.6 system-ui, sans-serif; }
+		body { margin: 10vh auto; max-width: 43rem; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif; }
 		h1 { font-size: 1.7rem; }
+		#blocked-actions { width: 100%; }
 	</style>
 </head>
 <body>
 	<img src="/icons/leechblock64.png" width="48" height="48" alt="LeechBlock">
 	<h1 data-i18n="agentBlocked">This site is blocked</h1>
 	<p data-i18n="agentBlockedWhy">This domain is on your local CLI all-day list.</p>
+	<section id="blocked-actions" hidden></section>
 	<script src="/page-i18n.js"></script>
+	<script type="module" src="/actions/blocked.js"></script>
 </body>
 </html>

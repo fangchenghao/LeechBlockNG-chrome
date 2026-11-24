@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<title data-i18n="actionLibrary">Action library</title>
+	<link rel="icon" href="/icons/leechblock32.ico">
+	<link rel="stylesheet" href="/fonts.css">
+	<link rel="stylesheet" href="/actions/actions.css">
+</head>
+<body class="library-page">
+	<main class="action-library">
+		<header class="library-heading">
+			<h1><img src="/icons/leechblock32.png" width="32" height="32" alt=""> <span data-i18n="actionLibrary">Action library</span></h1>
+			<label><span data-i18n="actionScene">Current setting</span> <select id="library-scene"></select></label>
+		</header>
+		<p data-i18n="actionChooseHint">Choose up to two actions for this setting. Changes are saved immediately.</p>
+		<label id="search-field" class="editor-field" hidden>
+			<span data-i18n="actionSearch">Find an action</span>
+			<input id="action-search" type="search">
+		</label>
+		<ul id="action-list"></ul>
+		<p id="library-status" class="action-status" role="status"></p>
+		<footer class="library-footer">
+			<button id="add-action" type="button" disabled data-i18n="actionAdd">Add action</button>
+			<button id="return-to-block" type="button" hidden data-i18n="actionReturn">Return to blocked page</button>
+		</footer>
+	</main>
+	<dialog id="action-editor" class="action-library" aria-labelledby="editor-title">
+		<form id="editor-form">
+			<h2 id="editor-title"></h2>
+			<fieldset id="editor-fields">
+				<label class="editor-field"><span data-i18n="actionName">Action name</span>
+					<input id="action-name" type="text" required maxlength="80" autofocus>
+				</label>
+				<label class="editor-field"><span data-i18n="actionStep">First step (optional)</span>
+					<textarea id="action-step" maxlength="400" rows="2"></textarea>
+				</label>
+				<label class="editor-field"><span data-i18n="actionResponse">What the computer does</span>
+					<select id="action-mode">
+						<option value="reminder" data-i18n="actionReminder">Show a reminder</option>
+						<option value="audio" data-i18n="actionAudio">Play a recording</option>
+					</select>
+				</label>
+				<div id="audio-fields" hidden>
+					<label class="editor-field"><span data-i18n="actionChooseFile">Choose a local audio file</span>
+						<input id="recording-file" type="file" accept="audio/*,.aac,.aif,.aiff,.flac,.m4a,.mp3,.oga,.ogg,.opus,.wav,.weba,.webm" aria-describedby="file-hint">
+					</label>
+					<p id="file-hint" data-i18n="actionFileHint">Choose your own recording, such as a Paganini excerpt. A copy is saved in this browser.</p>
+					<p id="current-recording" hidden></p>
+					<label id="remove-recording-field" hidden><input id="remove-recording" type="checkbox"> <span data-i18n="actionRemoveFile">Remove the saved recording</span></label>
+				</div>
+				<p id="editor-error" class="action-status" role="alert"></p>
+				<footer class="editor-footer">
+					<button id="delete-action" type="button" hidden data-i18n="actionDelete">Delete action</button>
+					<button id="cancel-edit" type="button" data-i18n="cancelAction">Cancel</button>
+					<button class="action-primary" type="submit" data-i18n="actionSave">Save action</button>
+				</footer>
+			</fieldset>
+		</form>
+	</dialog>
+	<script src="/page-i18n.js"></script>
+	<script type="module" src="/actions/library.js"></script>
+</body>
+</html>

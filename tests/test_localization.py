@@ -28,6 +28,8 @@ class LocalizationTests(unittest.TestCase):
     def test_page_messages_and_option_values(self):
         manifest = (ROOT / "manifest.json").read_text()
         referenced = set(re.findall(r"__MSG_(\w+)__", manifest))
+        for path in (ROOT / "actions").glob("*.js"):
+            referenced.update(re.findall(r'"(action[A-Z]\w+)"', path.read_text()))
         for path in ROOT.glob("*.html"):
             page = PageMessages()
             page.feed(path.read_text())

@@ -1,0 +1,126 @@
+/* Styles shared by the built-in blocking pages and the local action library. */
+#blocked-actions, .action-library {
+	--action-line: color-mix(in srgb, currentColor 28%, transparent);
+	--action-wash: color-mix(in srgb, currentColor 5%, transparent);
+	box-sizing: border-box;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+
+#blocked-actions {
+	width: min(43rem, calc(100% - 2rem));
+	margin: 2rem auto 0;
+}
+
+#blocked-actions div { margin: 0; }
+#blocked-actions h2, .action-library h1, .action-library h2 { margin: 0; line-height: 1.35; }
+#blocked-actions h2 { font-size: 1.25rem; }
+#blocked-actions .action-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+	gap: .75rem;
+	margin-block: .8rem;
+}
+
+.action-card {
+	min-width: 0;
+	padding: .95rem 1rem;
+	border: 1px solid var(--action-line);
+	border-radius: .6rem;
+	background: var(--action-wash);
+}
+.action-card[data-slot="main"] { border-inline-start: 3px solid #2ca089; }
+.action-card .action-slot { margin: 0; font-size: .82rem; }
+.action-card h3 { margin: .25rem 0; font-size: 1.18rem; }
+.action-card p { margin: .35rem 0; line-height: 1.55; }
+#blocked-actions .action-playback {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .4rem .65rem;
+	margin-top: .65rem;
+	font-size: .85rem;
+}
+#blocked-actions a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+.action-card > a { display: inline-block; margin-top: .4rem; font-size: .9rem; }
+#blocked-actions footer, .library-heading, .library-footer, .editor-footer, .row-controls {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .5rem .9rem;
+}
+#blocked-actions footer, .library-heading, .library-footer { justify-content: space-between; }
+#blocked-actions footer { font-size: .9rem; }
+
+#blocked-actions button, #blocked-actions select,
+.action-library :is(button, select, input:not([type="checkbox"]), textarea) {
+	box-sizing: border-box;
+	max-width: 100%;
+	border: 1px solid var(--action-line);
+	border-radius: .4rem;
+	padding: .42em .7em;
+	color: inherit;
+	background-color: transparent;
+	font: inherit;
+}
+#blocked-actions option, .action-library option { color: CanvasText; background: Canvas; }
+#blocked-actions button:enabled, .action-library button:enabled { cursor: pointer; }
+#blocked-actions button:hover:enabled, .action-library button:hover:enabled { background: var(--action-wash); }
+#blocked-actions :focus-visible, .action-library :focus-visible { outline: 2px solid #2ca089; outline-offset: 2px; }
+.action-status { margin: .75rem 0; }
+.action-status:empty { display: none; }
+
+.library-page {
+	margin: 0;
+	color-scheme: light dark;
+	background: Canvas;
+	color: CanvasText;
+	font: 1rem/1.55 "Open Sans", system-ui, sans-serif;
+}
+main.action-library {
+	max-width: 49rem;
+	margin: clamp(1.5rem, 7vh, 5rem) auto;
+	padding: 0 clamp(1rem, 4vw, 2rem);
+}
+.library-heading h1 { display: flex; align-items: center; gap: .65rem; font-size: 1.55rem; }
+.library-heading label { font-size: .9rem; }
+#action-list { list-style: none; padding: 0; margin: 1.25rem 0; border-top: 1px solid var(--action-line); }
+#action-list li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .7rem 1rem;
+	padding: .9rem 0;
+	border-bottom: 1px solid var(--action-line);
+}
+#action-list li p, #file-hint, #current-recording { margin: .3rem 0; font-size: .9rem; }
+.row-controls { flex-shrink: 0; font-size: .9rem; }
+.library-footer { margin-block-start: 1rem; }
+.action-library button.action-primary, #add-action {
+	background: #176c5d;
+	color: white;
+	border-color: #176c5d;
+}
+.action-library button.action-primary:hover:enabled, #add-action:hover:enabled { background: #105948; }
+dialog.action-library {
+	color-scheme: light dark;
+	width: min(29rem, calc(100% - 2rem));
+	max-height: 90vh;
+	overflow: auto;
+	border: 1px solid var(--action-line);
+	border-radius: .8rem;
+	padding: 1.4rem;
+	color: CanvasText;
+	background: Canvas;
+}
+dialog.action-library::backdrop { background: rgb(0 0 0 / 50%); }
+.action-library fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.editor-field { display: grid; gap: .3rem; margin: .9rem 0; }
+.editor-field input, .editor-field select, .editor-field textarea { width: 100%; }
+.editor-field textarea { resize: vertical; }
+.editor-footer { margin-top: 1.25rem; justify-content: flex-end; }
+#delete-action { margin-inline-end: auto; }
+.action-library [hidden], #blocked-actions[hidden] { display: none; }
+@media (max-width: 34rem) {
+	#action-list li { align-items: flex-start; flex-direction: column; }
+}
