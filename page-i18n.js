@@ -16,4 +16,6 @@ for (const attribute of ["title", "placeholder", "alt"]) {
 
 const dialogOKLabel = chrome.i18n.getMessage("dialogOK");
 const dialogCancelLabel = chrome.i18n.getMessage("cancelAction");
-$.ui.dialog.prototype.options.closeText = chrome.i18n.getMessage("dialogClose");
+if (typeof $ !== "undefined") {
+	$.ui.dialog.prototype.options.closeText = chrome.i18n.getMessage("dialogClose");
+}

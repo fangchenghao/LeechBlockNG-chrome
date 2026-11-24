@@ -405,6 +405,13 @@
 							<button id="simpOptsGen" type="button" data-i18n="showSimple">Show Simplified Options</button>
 							<button id="fullOptsGen" type="button" style="display: none;" data-i18n="showFull">Show Full Options</button>
 						</p>
+						<fieldset id="agentControls">
+							<legend data-i18n="agentTitle">Local CLI</legend>
+							<p data-i18n="agentHelp">Allow local commands to manage a separate all-day list. Each domain includes its subdomains.</p>
+							<p><button id="agentToggle" type="button" disabled data-i18n="agentEnable">Enable local CLI</button>
+								<span id="agentStatus" role="status"></span></p>
+							<ul id="agentDomains"></ul>
+						</fieldset>
 						<fieldset>
 							<legend data-i18n="blockSets">Block Sets</legend>
 							<p>
@@ -806,6 +813,7 @@
 		<script src="/jquery-ui/jquery-ui.min.js"></script>
 		<script src="/page-i18n.js"></script>
 		<script src="/common.js"></script>
+		<script src="/agent-options.js"></script>
 		<script src="/options.js"></script>
 
 	</body>

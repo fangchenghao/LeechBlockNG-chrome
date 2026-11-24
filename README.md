@@ -14,6 +14,17 @@
 
 更改界面文字后，可运行 `python3 tests/test_localization.py` 检查翻译键、变量占位符和下拉选项的存储值。
 
+## 让本机 agent 管理全天屏蔽
+
+1.8.0.2 新增可选的本机 CLI。安装后，在「通用设置 → 本机命令行」点「启用本机 CLI」，允许当前系统用户的程序管理一份独立的全天屏蔽清单。每条域名规则同时覆盖子域名。添加后可用 `check` 核对，原有屏蔽组仍按各自的时间和例外规则生效。[安装与使用](agent-harness/cli_anything/leechblock/README.md)
+
+```sh
+leechblock --json block bilibili.com
+leechblock --json check live.bilibili.com
+leechblock --json list
+leechblock --json unblock bilibili.com
+```
+
 ## 上游项目
 
 [![Awesome Humane Tech](https://raw.githubusercontent.com/humanetech-community/awesome-humane-tech/main/humane-tech-badge.svg?sanitize=true)](https://github.com/humanetech-community/awesome-humane-tech)

@@ -90,12 +90,14 @@
 	},
 
 	"optional_permissions": [
-		"history"
+		"history",
+		"nativeMessaging"
 	],
 	
 	"permissions": [
 		"alarms",
 		"contextMenus",
+		"declarativeNetRequestWithHostAccess",
 		"offscreen",
 		"storage",
 		"tabs",
@@ -103,6 +105,11 @@
 		"webNavigation"
 	],
 
-	"version": "1.8.0.1"
+	"web_accessible_resources": [{
+		"resources": ["agent-blocked.html"],
+		"matches": ["http://*/*", "https://*/*"]
+	}],
+
+	"version": "1.8.0.2"
 
 }

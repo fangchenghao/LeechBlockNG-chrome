@@ -74,6 +74,7 @@ function initForm(numSets) {
 
 	// Set up JQuery UI widgets
 	$("#tabs").tabs({ activate: onActivate });
+	initAgentControls();
 	for (let set = 1; set <= gNumSets; set++) {
 		$(`#moveSetL${set}`).click(function (e) {
 			swapSets(set, set - 1);
@@ -1235,6 +1236,7 @@ function disableSetOptions(set, disabled) {
 // Disable general options
 //
 function disableGeneralOptions() {
+	getElement("agentControls").disabled = true;
 	// Disable all general options
 	for (let name in GENERAL_OPTIONS) {
 		let id = GENERAL_OPTIONS[name].id;
