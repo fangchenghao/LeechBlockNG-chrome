@@ -1,6 +1,6 @@
 {
-	"extensionName": {"message": "LeechBlock NG", "description": "Name of the extension."},
-	"extensionDescription": {"message": "LeechBlock is a simple productivity tool for blocking time-wasting sites.", "description": "Description of the extension."},
+	"extensionName": {"message": "Focus Actions (LeechBlock NG fork)", "description": "Name of the extension."},
+	"extensionDescription": {"message": "Block distracting sites on a schedule and choose a next step from your own action library on the blocked page.", "description": "Description of the extension."},
 	"localePath": {"message": "/", "description": "Path to localized files."},
 	"optionsMenuItem": {"message": "Options"},
 	"lockdownMenuItem": {"message": "Lockdown"},
@@ -82,6 +82,8 @@
 	"actionChanged": {"message": "This action has changed in another tab. Reopen the editor to see the latest version."},
 	"actionStorageError": {"message": "Could not access the local action library. Check the available storage and try again."},
 	"aboutTab": {"message": "About"},
+	"forkSource": {"message": "Source for this edition"},
+	"forkPrivacy": {"message": "Privacy policy"},
 	"moveSetLeft": {"message": "← Move Set"},
 	"showSimple": {"message": "Show Simplified Options"},
 	"showFull": {"message": "Show Full Options"},

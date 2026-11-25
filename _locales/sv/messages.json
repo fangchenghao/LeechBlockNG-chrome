@@ -1,10 +1,10 @@
 {
 	"extensionName": {
-		"message": "LeechBlock NG",
+		"message": "Focus Actions (baserat på LeechBlock NG)",
 		"description": "Name of the extension."
 	},
 	"extensionDescription": {
-		"message": "LeechBlock är ett enkelt produktivitetsverktyg för att blockera tidsödande webbplatser.",
+		"message": "Blockera distraherande webbplatser enligt ett schema och välj din nästa aktivitet på spärrsidan.",
 		"description": "Description of the extension."
 	},
 	"localePath": {

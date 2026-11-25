@@ -1,12 +1,12 @@
 {
 
 	"extensionName": {
-		"message": "LeechBlock NG",
+		"message": "Focus Actions (LeechBlock-NG-Fork)",
 		"description": "Name der Erweiterung."
 	},
 
 	"extensionDescription": {
-		"message": "LeechBlock ist ein einfaches Produktivitätswerkzeug zum Blockieren zeitraubender Websites.",
+		"message": "Websites nach Zeitplan sperren und auf der Sperrseite eine nächste Tätigkeit auswählen.",
 		"description": "Beschreibung der Erweiterung."
 	},
 

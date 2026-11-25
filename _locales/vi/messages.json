@@ -1,11 +1,11 @@
 {
     "extensionName": {
-        "message": "LeechBlock NG",
+        "message": "Focus Actions (dựa trên LeechBlock NG)",
         "description": "Tên của tiện ích mở rộng."
     },
 
     "extensionDescription": {
-        "message": "LeechBlock là một công cụ năng suất đơn giản để chặn các trang web tốn thời gian.",
+        "message": "Chặn trang web theo lịch và chọn việc tiếp theo từ thư viện hoạt động ngay trên trang chặn.",
         "description": "Mô tả của tiện ích mở rộng."
     },
 

@@ -11,8 +11,8 @@ const PASSWORD_PAGE = "password.html";
 const DEFAULT_BLOCK_URL = "blocked.html?$S&$U";
 const DELAYED_BLOCK_URL = "delayed.html?$S&$U";
 const PASSWORD_BLOCK_URL = "password.html?$S&$U";
-const DEFAULT_ICON = { 16: "icons/leechblock16.png", 32: "icons/leechblock32.png" };
-const OVERRIDE_ICON = { 16: "icons/leechblock16o.png", 32: "icons/leechblock32o.png" };
+const DEFAULT_ICON = { 16: "icons/focus16.png", 32: "icons/focus32.png" };
+const OVERRIDE_ICON = { 16: "icons/focus16o.png", 32: "icons/focus32o.png" };
 
 const PARSE_URL = /^((([\w-]+):\/*(\w+(?::\w+)?@)?([\w-\.]+)(?::(\d*))?)([^\?#]*))(\?[^#]*)?(#.*)?$/;
 

@@ -3,16 +3,16 @@
 	"action": {
 		"browser_style": false,
 		"default_icon": {
-			"16": "icons/leechblock16.png",
-			"32": "icons/leechblock32.png",
-			"48": "icons/leechblock48.png",
-			"64": "icons/leechblock64.png"
+			"16": "icons/focus16.png",
+			"32": "icons/focus32.png",
+			"48": "icons/focus48.png",
+			"64": "icons/focus64.png"
 		},
 		"default_popup": "popup.html",
-		"default_title": "LeechBlock"
+		"default_title": "__MSG_extensionName__"
 	},
 
-	"author": "James Anderson",
+	"author": "fangchenghao",
 
 	"background": {
 		"service_worker": "background.js"
@@ -63,19 +63,19 @@
 
 	"description": "__MSG_extensionDescription__",
 
-	"homepage_url": "https://www.proginosko.com/leechblock/",
+	"homepage_url": "https://github.com/fangchenghao/LeechBlockNG-chrome",
 
 	"host_permissions": [
 		"<all_urls>"
 	],
 
 	"icons": {
-		"16": "icons/leechblock16.png",
-		"32": "icons/leechblock32.png",
-		"48": "icons/leechblock48.png",
-		"64": "icons/leechblock64.png",
-		"96": "icons/leechblock96.png",
-		"128": "icons/leechblock128.png"
+		"16": "icons/focus16.png",
+		"32": "icons/focus32.png",
+		"48": "icons/focus48.png",
+		"64": "icons/focus64.png",
+		"96": "icons/focus96.png",
+		"128": "icons/focus128.png"
 	},
 
 	"incognito": "split",
@@ -110,6 +110,6 @@
 		"matches": ["http://*/*", "https://*/*"]
 	}],
 
-	"version": "1.8.0.3"
+	"version": "1.8.0.4"
 
 }

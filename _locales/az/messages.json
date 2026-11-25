@@ -1,10 +1,10 @@
 {
 	"extensionName": {
-		"message": "LeechBlock NG",
+		"message": "Focus Actions (LeechBlock NG əsasında)",
 		"description": "Uzantının adı."
 	},
 	"extensionDescription": {
-		"message": "LeechBlock vaxt aparan saytları bloklamaq üçün sadə məhsuldarlıq alətidir.",
+		"message": "Saytları cədvələ uyğun bloklayın və blok səhifəsində növbəti fəaliyyətinizi seçin.",
 		"description": "Uzantının təsviri."
 	},
 	"localePath": {

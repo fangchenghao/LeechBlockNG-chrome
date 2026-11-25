@@ -1,12 +1,12 @@
 {
 
 	"extensionName": {
-		"message": "LeechBlock NG",
+		"message": "Focus Actions (מבוסס על LeechBlock NG)",
 		"description": "Name of the extension."
 	},
 
 	"extensionDescription": {
-		"message": "LeechBlock is a simple productivity tool for blocking time-wasting sites.",
+		"message": "חסימת אתרים מסיחי דעת לפי לוח זמנים ובחירת הפעילות הבאה מתוך הספרייה האישית בדף החסימה.",
 		"description": "Description of the extension."
 	},
 

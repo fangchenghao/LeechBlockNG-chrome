@@ -1,6 +1,8 @@
-# LeechBlock NG 中文版
+# 专注动作库（LeechBlock NG 分支）
 
 这是 LeechBlock NG 的个人开发分支。Chrome 界面语言为简体中文时，设置、统计、强制锁定、临时解锁、规则诊断和右键菜单会显示中文。[上游 Chrome 项目](https://github.com/proginosko/LeechBlockNG-chrome)
+
+本分支由 fangchenghao 独立维护。动作库支持为不同场景选择下一件事，本机 CLI 支持管理全天屏蔽清单。[隐私政策](PRIVACY.md) · [商店发布命令](webstore/README.md)
 
 ## 在桌面 Chrome 中使用
 

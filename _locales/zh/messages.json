@@ -1,6 +1,6 @@
 {
-	"extensionName": {"message": "LeechBlock NG 中文版", "description": "Name of the extension."},
-	"extensionDescription": {"message": "按时段或使用时长屏蔽指定网站，帮助你保持专注。", "description": "Description of the extension."},
+	"extensionName": {"message": "专注动作库（LeechBlock NG 分支）", "description": "Name of the extension."},
+	"extensionDescription": {"message": "按时段或使用时长屏蔽分心网站，在屏蔽页从自己的动作库中选择下一件事。", "description": "Description of the extension."},
 	"localePath": {"message": "/zh/", "description": "Path to localized files."},
 	"optionsMenuItem": {"message": "设置"},
 	"lockdownMenuItem": {"message": "强制锁定"},
@@ -82,6 +82,8 @@
 	"actionChanged": {"message": "这个动作已在其他标签页更改，请重新打开编辑框查看最新内容。"},
 	"actionStorageError": {"message": "读写本地动作库失败，请检查可用存储空间后重试。"},
 	"aboutTab": {"message": "关于"},
+	"forkSource": {"message": "本分支源码"},
+	"forkPrivacy": {"message": "隐私政策"},
 	"moveSetLeft": {"message": "← 左移屏蔽组"},
 	"showSimple": {"message": "显示简化设置"},
 	"showFull": {"message": "显示完整设置"},
