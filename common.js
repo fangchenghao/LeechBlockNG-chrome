@@ -41,6 +41,7 @@ const PER_SET_OPTIONS = {
 	rollover: { type: "boolean", def: false, id: "rollover" },
 	conjMode: { type: "boolean", def: false, id: "conjMode" },
 	days: { type: "array", def: [false, true, true, true, true, true, false], id: "day" },
+	weeklySchedule: { type: "object", def: { enabled: false, rules: {} }, id: "weeklySchedule" },
 	blockURL: { type: "string", def: DEFAULT_BLOCK_URL, id: "blockURL" },
 	passwordRequire: { type: "string", def: "0", id: "passwordRequire" },
 	passwordSetSpec: { type: "string", def: "", id: "passwordSetSpec" },
@@ -167,7 +168,9 @@ function cleanOptions(options) {
 		let type = PER_SET_OPTIONS[name].type;
 		let def = PER_SET_OPTIONS[name].def;
 		for (let set = 1; set <= numSets; set++) {
-			if (type == "array") {
+			if (name == "weeklySchedule") {
+				options[`${name}${set}`] = cleanWeeklySchedule(options[`${name}${set}`]);
+			} else if (type == "array") {
 				if (!Array.isArray(options[`${name}${set}`])) {
 					options[`${name}${set}`] = def.slice();
 				}
@@ -459,6 +462,93 @@ function cleanTimePeriods(times) {
 	return cleanTimes.join(",");
 }
 
+// Weekday rules use the same canonical HHMM-HHMM periods as the shared schedule.
+// Accept clock notation in the editor and reject empty or reversed intervals.
+function parseScheduleTimes(input) {
+	if (typeof input != "string") return null;
+	const times = input.trim().replace(/[，、]/g, ",")
+			.replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => h.padStart(2, "0") + m)
+			.replace(/\s*[-–]\s*/g, "-");
+	if (!checkTimePeriodsFormat(times) || getMinPeriods(times).some(p => p.start >= p.end || p.end > 1440)) {
+		return null;
+	}
+	return cleanTimePeriods(times);
+}
+
+function cleanWeeklySchedule(value) {
+	const rules = {};
+	for (let day = 0; day < 7; day++) {
+		const rule = value?.rules?.[day];
+		if (rule?.mode == "all") {
+			rules[day] = { mode: "all" };
+		} else if (rule?.mode == "block" || rule?.mode == "allow") {
+			// Keep the editor text so that an imported or inactive row can be corrected.
+			rules[day] = { mode: rule.mode, times: typeof rule.times == "string" ? rule.times : "" };
+		}
+	}
+	return { enabled: value?.enabled === true, rules };
+}
+
+// Return the gaps between sorted, merged periods on one calendar day.
+function complementPeriods(periods) {
+	const gaps = [];
+	let start = 0;
+	for (const period of periods) {
+		if (start < period.start) gaps.push({ start, end: period.start });
+		start = period.end;
+	}
+	if (start < 1440) gaps.push({ start, end: 1440 });
+	return gaps;
+}
+
+function getWeeklyPeriods(options, set) {
+	const schedule = options[`weeklySchedule${set}`];
+	const shared = getMinPeriods(cleanTimePeriods(options[`times${set}`]));
+	const selectedDays = options[`days${set}`];
+	const blocked = Array.from({ length: 7 }, (_, day) => {
+		if (!selectedDays[day]) return [];
+		const rule = schedule?.enabled && schedule.rules[day];
+		if (!rule) return shared;
+		if (rule.mode == "all") return [{ start: 0, end: 1440 }];
+		const times = parseScheduleTimes(rule.times);
+		if (times === null || (rule.mode == "allow" && !times)) return shared;
+		const periods = getMinPeriods(times);
+		return rule.mode == "allow" ? complementPeriods(periods) : periods;
+	});
+	return { blocked, allowed: blocked.map(complementPeriods) };
+}
+
+function isInDayPeriods(week, date) {
+	const minute = date.getHours() * 60 + date.getMinutes();
+	return week[date.getDay()].some(p => p.start <= minute && minute < p.end);
+}
+
+// The first instant at or after "from" in any weekly period, or null if none.
+// Midnight belongs to the new local calendar day. Include next week's same day.
+function nextTimeInPeriods(week, from) {
+	if (isInDayPeriods(week, from)) return from;
+	const minute = from.getHours() * 60 + from.getMinutes();
+	for (let offset = 0; offset <= 7; offset++) {
+		const periods = week[(from.getDay() + offset) % 7];
+		if (!periods.length) continue;
+		const day = from.getDate() + offset;
+		const midnight = new Date(from.getFullYear(), from.getMonth(), day);
+		const tomorrow = new Date(from.getFullYear(), from.getMonth(), day + 1);
+		if (midnight.getTimezoneOffset() != tomorrow.getTimezoneOffset()) {
+			// On a clock-change day, some wall-clock minutes repeat or never occur.
+			const first = offset ? +midnight : (Math.floor(+from / 60000) + 1) * 60000;
+			for (let time = first; time < +tomorrow; time += 60000) {
+				const date = new Date(time);
+				if (isInDayPeriods(week, date)) return date;
+			}
+		} else {
+			const period = periods.find(p => offset > 0 || p.start > minute);
+			if (period) return new Date(from.getFullYear(), from.getMonth(), day, 0, period.start);
+		}
+	}
+	return null;
+}
+
 // Calculate start of time period from current time and limit period
 //
 function getTimePeriodStart(now, limitPeriod, limitOffset) {
@@ -526,19 +616,6 @@ function formatTime(secs) {
 	return (neg ? "-" : "") + ((h < 10) ? "0" + h : h)
 			+ ":" + ((m < 10) ? "0" + m : m)
 			+ ":" + ((s < 10) ? "0" + s : s);
-}
-
-// Determine whether all items in array evalate to true
-//
-function allTrue(array) {
-	if (Array.isArray(array)) {
-		for (let i = 0; i < array.length; i++) {
-			if (!array[i]) return false;
-		}
-		return true;
-	} else {
-		return false;
-	}
 }
 
 // Encode day selection

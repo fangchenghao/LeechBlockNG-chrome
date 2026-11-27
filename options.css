@@ -88,6 +88,27 @@ body {
 	font-weight: bold;
 }
 
+.schedule-days, .schedule-day {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .4em .8em;
+}
+
+.schedule-days.by-weekday {
+	display: grid;
+	gap: .5em;
+}
+
+.schedule-days.by-weekday label {
+	min-width: 5em;
+}
+
+.day-periods {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
 .ui-widget a {
     color: #2ca089;
     text-decoration: none;

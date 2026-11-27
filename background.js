@@ -27,6 +27,7 @@ var gTabs = [];
 var gSetCounted = [];
 var gSavedTimeData = [];
 var gRegExps = [];
+var gWeeklyPeriods = [];
 var gActiveTabId = 0;
 var gPrevActiveTabId = 0;
 var gFocusWindowId = 0;
@@ -204,12 +205,14 @@ function retrieveOptions(update) {
 	}
 
 	function onGot(options) {
-		// Copy retrieved options (exclude timedata if update)
-		for (let option in options) {
-			if (!update || !/^timedata/.test(option)) {
-				gOptions[option] = options[option];
+		// Read a fresh settings snapshot, including when switching to older sync
+		// data with no weekday rules. Keep time counters that haven't been flushed.
+		if (update) {
+			for (const key of Object.keys(gOptions)) {
+				if (/^timedata\d+$/.test(key)) options[key] = gOptions[key];
 			}
 		}
+		gOptions = options;
 		gGotOptions = true;
 
 		cleanOptions(gOptions);
@@ -218,6 +221,9 @@ function retrieveOptions(update) {
 		gDiagMode = gOptions["diagMode"];
 
 		gNumSets = +gOptions["numSets"];
+		for (let set = 1; set <= gNumSets; set++) {
+			gWeeklyPeriods[set] = getWeeklyPeriods(gOptions, set);
+		}
 
 		gClockOffset = +gOptions["clockOffset"];
 		gIgnoreJumpSecs = +gOptions["ignoreJumpSecs"];
@@ -595,8 +601,6 @@ function checkTab(id, isBeforeNav, isRepeat) {
 				|| (prevSettings && /^[a-z]+:\/\/settings/i.test(pageURL))) {
 			// Get options for this set
 			let timedata = gOptions[`timedata${set}`];
-			let times = gOptions[`times${set}`];
-			let minPeriods = getMinPeriods(times);
 			let limitMins = gOptions[`limitMins${set}`];
 			let limitPeriod = gOptions[`limitPeriod${set}`];
 			let limitOffset = gOptions[`limitOffset${set}`];
@@ -624,34 +628,8 @@ function checkTab(id, isBeforeNav, isRepeat) {
 			let day = timedate.getDay();
 
 			// Check time periods
-			let secsLeftBeforePeriod = Infinity;
-			if (times) {
-				// Get number of minutes elapsed since midnight
-				let mins = timedate.getHours() * 60 + timedate.getMinutes();
-
-				// Check today and (up to) following seven days
-				for (let i = 0; i <= 7; i++) {
-					if (days[(day + i) % 7]) {
-						let offset = (i * 1440);
-						// Check each time period in turn
-						for (let mp of minPeriods) {
-							let start = mp.start + offset;
-							let end = mp.end + offset;
-							if (mins >= start && mins < end) {
-								secsLeftBeforePeriod = 0;
-							} else if (mins < start) {
-								// Compute exact seconds before this time period starts
-								let secs = (start - mins) * 60 - timedate.getSeconds();
-								if (secs < secsLeftBeforePeriod) {
-									secsLeftBeforePeriod = secs;
-								}
-							}
-						}
-					}
-					
-					if (secsLeftBeforePeriod != Infinity) continue;
-				}
-			}
+			const nextPeriod = nextTimeInPeriods(gWeeklyPeriods[set].blocked, timedate);
+			const secsLeftBeforePeriod = nextPeriod ? (nextPeriod - timedate) / 1000 : Infinity;
 
 			// Check time limit
 			let secsLeftBeforeLimit = Infinity;
@@ -970,8 +948,6 @@ function updateTimeData(id, secsOpen, secsFocus) {
 			// Get options for this set
 			let timedata = gOptions[`timedata${set}`];
 			let countFocus = gOptions[`countFocus${set}`];
-			let times = gOptions[`times${set}`];
-			let minPeriods = getMinPeriods(times);
 			let limitMins = gOptions[`limitMins${set}`];
 			let limitPeriod = gOptions[`limitPeriod${set}`];
 			let limitOffset = gOptions[`limitOffset${set}`];
@@ -1009,20 +985,8 @@ function updateTimeData(id, secsOpen, secsFocus) {
 			// Determine whether we should count time spent on page in
 			// specified time period (we should only count time on selected
 			// days -- and in conjunction mode, only within time periods)
-			let countTimeSpentInPeriod = days[timedate.getDay()];
-			if (countTimeSpentInPeriod && conjMode) {
-				countTimeSpentInPeriod = false;
-
-				// Get number of minutes elapsed since midnight
-				let mins = timedate.getHours() * 60 + timedate.getMinutes();
-
-				// Check each time period in turn
-				for (let mp of minPeriods) {
-					if (mins >= mp.start && mins < mp.end) {
-						countTimeSpentInPeriod = true;
-					}
-				}
-			}
+			const countTimeSpentInPeriod = days[timedate.getDay()]
+					&& (!conjMode || isInDayPeriods(gWeeklyPeriods[set].blocked, timedate));
 
 			// Update data for time spent in specified time period
 			if (countTimeSpentInPeriod && periodStart > 0 && timedata[2] >= 0) {
@@ -1167,8 +1131,7 @@ function createBlockInfo(id, url) {
 	// Get unblock time for block set
 	let unblockTime = getUnblockTime(blockedSet);
 	if (unblockTime != null) {
-		// Get current date of the month
-		let date = new Date(Date.now() + (gClockOffset * 60000)).getDate();
+		const today = new Date(Date.now() + (gClockOffset * 60000));
 
 		// Get clock time format
 		let clockTimeOpts = {};
@@ -1178,7 +1141,7 @@ function createBlockInfo(id, url) {
 		}
 
 		// Convert to string
-		if (unblockTime.getDate() == date) {
+		if (unblockTime.toDateString() == today.toDateString()) {
 			// Same day: show time only
 			unblockTime = unblockTime.toLocaleTimeString(undefined, clockTimeOpts);
 		} else {
@@ -1214,168 +1177,47 @@ function createBlockInfo(id, url) {
 // Return time when blocked sites will be unblocked (as Date object)
 //
 function getUnblockTime(set) {
-	//log("getUnlockTime: " + set);
+	if (!gGotOptions || set < 1 || set > gNumSets) return null;
+	const timedata = gOptions[`timedata${set}`];
+	if (!Array.isArray(timedata) || timedata.length < TIMEDATA_LEN) return null;
 
-	if (!gGotOptions || set < 1 || set > gNumSets) {
-		return null;
-	}
-
-	// Get current time in seconds
-	let now = Math.floor(Date.now() / 1000) + (gClockOffset * 60);
-
-	// Get current time/date
-	let timedate = new Date(now * 1000);
-
-	// Get options for this set
-	let timedata = gOptions[`timedata${set}`];
-	let times = gOptions[`times${set}`];
-	let minPeriods = getMinPeriods(times);
-	let limitMins = gOptions[`limitMins${set}`];
-	let limitPeriod = gOptions[`limitPeriod${set}`];
-	let limitOffset = gOptions[`limitOffset${set}`];
-	let periodStart = getTimePeriodStart(now, limitPeriod, limitOffset);
-	let rollover = gOptions[`rollover${set}`];
-	let conjMode = gOptions[`conjMode${set}`];
-	let days = gOptions[`days${set}`];
-
-	// Check for valid time data
-	if (!Array.isArray(timedata) || timedata.length < TIMEDATA_LEN) {
-		return null;
-	}
-
+	const now = Math.floor(Date.now() / 1000) + gClockOffset * 60;
+	const limitMins = gOptions[`limitMins${set}`];
+	const limitPeriod = gOptions[`limitPeriod${set}`];
+	const periodStart = getTimePeriodStart(now, limitPeriod, gOptions[`limitOffset${set}`]);
 	updateRolloverTime(timedata, limitMins, limitPeriod, periodStart);
 
-	// Check for 24/7 block
-	if (times == ALL_DAY_TIMES && allTrue(days) && !conjMode) {
-		return null;
-	}
-
-	// Get number of minutes elapsed since midnight
-	let mins = timedate.getHours() * 60 + timedate.getMinutes();
-
-	// Create list of time periods for today and following seven days
-	let day = timedate.getDay();
-	let allMinPeriods = [];
-	for (let i = 0; i <= 7; i++) {
-		if (days[(day + i) % 7]) {
-			let offset = (i * 1440);
-			for (let mp of minPeriods) {
-				// Create new time period with offset
-				let mp1 = {
-					start: (mp.start + offset),
-					end: (mp.end + offset)
-				};
-				if (allMinPeriods.length == 0) {
-					// Add new time period
-					allMinPeriods.push(mp1);
-				} else {
-					let mp0 = allMinPeriods[allMinPeriods.length - 1];
-					if (mp1.start <= mp0.end) {
-						// Merge time period into previous one
-						mp0.end = mp1.end;
-					} else {
-						// Add new time period
-						allMinPeriods.push(mp1);
-					}
+	// Lockdown and minimum block apply regardless of the weekly schedule.
+	const earliest = new Date(Math.max(now, timedata[4], timedata[8]) * 1000);
+	const days = gOptions[`days${set}`];
+	const rollover = gOptions[`rollover${set}`] ? timedata[5] : 0;
+	const spent = limitMins && limitPeriod && timedata[2] == periodStart
+			&& timedata[3] >= limitMins * 60 + rollover;
+	let limitOpens = earliest;
+	if (spent && days[earliest.getDay()]) {
+		const reset = new Date((periodStart + Number(limitPeriod)) * 1000);
+		if (reset > earliest) {
+			limitOpens = reset;
+			// A spending limit stops applying on the first unselected day, even
+			// when its accounting period lasts longer than a day.
+			for (let offset = 1; offset < 7; offset++) {
+				if (!days[(earliest.getDay() + offset) % 7]) {
+					const midnight = new Date(earliest.getFullYear(), earliest.getMonth(), earliest.getDate() + offset);
+					if (midnight < limitOpens) limitOpens = midnight;
+					break;
 				}
 			}
 		}
 	}
 
-	let unblockTime = null;
-
-	let timePeriods = (times != "");
-	let timeLimit = (limitMins && limitPeriod);
-
-	if (timePeriods && !timeLimit) {
-		// Case 1: within time periods (no time limit)
-
-		// Find relevant time period
-		for (let mp of allMinPeriods) {
-			if (mins >= mp.start && mins < mp.end) {
-				// Return end time for time period
-				unblockTime = new Date(
-						timedate.getFullYear(),
-						timedate.getMonth(),
-						timedate.getDate(),
-						0, mp.end);
-				continue;
-			}
-		}
-	} else if (!timePeriods && timeLimit) {
-		// Case 2: after time limit (no time periods)
-
-		// Return end time for current time limit period
-		unblockTime = new Date(timedata[2] * 1000 + limitPeriod * 1000);
-	} else if (timePeriods && timeLimit) {
-		if (conjMode) {
-			// Case 3: within time periods AND after time limit
-
-			// Find relevant time period
-			for (let mp of allMinPeriods) {
-				if (mins >= mp.start && mins < mp.end) {
-					// Return the earlier of the two end times
-					let td1 = new Date(
-							timedate.getFullYear(),
-							timedate.getMonth(),
-							timedate.getDate(),
-							0, mp.end);
-					let td2 = new Date(timedata[2] * 1000 + limitPeriod * 1000);
-					unblockTime = (td1 < td2) ? td1 : td2;
-					continue;
-				}
-			}
-		} else {
-			// Case 4: within time periods OR after time limit
-
-			// Determine whether time limit was exceeded
-			let secsRollover = rollover ? timedata[5] : 0;
-			let afterTimeLimit = (timedata[2] == periodStart)
-					&& (timedata[3] >= secsRollover + (limitMins * 60));
-
-			if (afterTimeLimit) {
-				// Check against end time for current time limit period instead
-				let td = new Date(timedata[2] * 1000 + limitPeriod * 1000);
-				mins = td.getHours() * 60 + td.getMinutes();
-			}
-
-			// Find relevant time period
-			for (let mp of allMinPeriods) {
-				if (mins >= mp.start && mins < mp.end) {
-					// Return end time for time period
-					unblockTime = new Date(
-							timedate.getFullYear(),
-							timedate.getMonth(),
-							timedate.getDate(),
-							0, mp.end);
-					continue;
-				}
-			}
-
-			if (!unblockTime) {
-				// Return end time for current time limit period
-				unblockTime = new Date(timedata[2] * 1000 + limitPeriod * 1000);
-			}
-		}
+	const allowed = gWeeklyPeriods[set].allowed;
+	if (gOptions[`conjMode${set}`]) {
+		// With AND, the first condition to clear releases the site.
+		const scheduleOpens = nextTimeInPeriods(allowed, earliest);
+		return scheduleOpens && scheduleOpens < limitOpens ? scheduleOpens : limitOpens;
 	}
-
-	// Check for lockdown
-	if (now < timedata[4]) {
-		let endTime = new Date(timedata[4] * 1000);
-		if (endTime > unblockTime) {
-			unblockTime = endTime;
-		}
-	}
-
-	// Check for minimum block time
-	if (now < timedata[8]) {
-		let endTime = new Date(timedata[8] * 1000);
-		if (endTime > unblockTime) {
-			unblockTime = endTime;
-		}
-	}
-
-	return unblockTime;
+	// With OR, find the first allowed window after the spending limit clears.
+	return nextTimeInPeriods(allowed, limitOpens);
 }
 
 // Apply lockdown for specified set

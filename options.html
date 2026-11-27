@@ -74,12 +74,30 @@
 							</p>
 							<hr>
 							<p>
-								<label data-i18n="periodsLabel">Enter the time periods within which to block these sites (optional):</label>
+								<label for="times1" data-i18n="periodsLabel">Default blocking periods (optional)</label>
 							</p>
 							<p>
 								<input id="times1" type="text" size="60" placeholder="Example: 0900-1230,1330-1700" title="Leave blank for no time periods" data-i18n-placeholder="periodsExample" data-i18n-title="noPeriodsHint">
 								<button id="allDay1" type="button" data-i18n="allDay">All Day</button>
 							</p>
+							<p>
+								<input id="weeklySchedule1" type="checkbox">
+								<label for="weeklySchedule1" data-i18n="weeklySchedule">Set different periods for each day</label>
+							</p>
+							<p data-i18n="blockingDays">Select the days on which to block these sites:</p>
+							<div id="days1" class="schedule-days">
+								<div class="schedule-day">
+									<label><input type="checkbox"> <span></span></label>
+									<select class="day-mode" hidden>
+										<option value="shared" data-i18n="dayShared">Use default periods</option>
+										<option value="all" data-i18n="dayAll">Block all day</option>
+										<option value="block" data-i18n="dayBlock">Block these periods</option>
+										<option value="allow" data-i18n="dayAllow">Allow only these periods</option>
+									</select>
+									<input class="day-periods" type="text" size="28" placeholder="18:00-20:00" hidden>
+								</div>
+							</div>
+							<p id="weeklyHint1" data-i18n="weeklyScheduleHint" hidden>Enter one or more periods, separated by commas. Time limits also apply on checked days according to the blocking condition below.</p>
 							<p>
 								<label data-i18n="timeLimitLabel">Enter a time limit after which to block these sites (optional):</label>
 							</p>
@@ -134,24 +152,6 @@
 									<option data-i18n="conditionAnd" value="within time periods AND after time limit">within time periods AND after time limit</option>
 								</select>
 								&nbsp;&nbsp;<a href="https://www.proginosko.com/leechblock/faq/difference-or-and/" target="_blank" data-i18n="conditionHelp">What's the difference?</a>
-							</p>
-							<p>
-								<label data-i18n="blockingDays">Select the days on which to block these sites:</label>
-							</p>
-							<p id="days1">
-								<input id="day01" type="checkbox"><label for="day01" data-i18n="sunday">Sun</label>
-								&nbsp;
-								<input id="day11" type="checkbox"><label for="day11" data-i18n="monday">Mon</label>
-								&nbsp;
-								<input id="day21" type="checkbox"><label for="day21" data-i18n="tuesday">Tue</label>
-								&nbsp;
-								<input id="day31" type="checkbox"><label for="day31" data-i18n="wednesday">Wed</label>
-								&nbsp;
-								<input id="day41" type="checkbox"><label for="day41" data-i18n="thursday">Thu</label>
-								&nbsp;
-								<input id="day51" type="checkbox"><label for="day51" data-i18n="friday">Fri</label>
-								&nbsp;
-								<input id="day61" type="checkbox"><label for="day61" data-i18n="saturday">Sat</label>
 							</p>
 						</fieldset>
 						<fieldset>
@@ -742,6 +742,9 @@
 			<div id="alertBadTimes" title="LeechBlock Options" data-i18n-title="optionsTitle">
 				<p data-i18n="invalidPeriods">Please enter the time periods in the correct format. Use 24-hour clock format (HHMM) for times,
 				a dash (-) between start time and end time, and commas or spaces to separate time periods.</p>
+			</div>
+			<div id="alertBadSchedule" title="LeechBlock Options" data-i18n-title="optionsTitle">
+				<p data-i18n="invalidSchedule">Enter valid periods such as 18:00-20:00. Split periods that cross midnight between the two days. An allow window needs at least one period.</p>
 			</div>
 			<div id="alertBadTimeLimit" title="LeechBlock Options" data-i18n-title="optionsTitle">
 				<p data-i18n="invalidTimeLimit">Please enter the time limit in the correct format (as a positive number).</p>

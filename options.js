@@ -76,6 +76,7 @@ function initForm(numSets) {
 	$("#tabs").tabs({ activate: onActivate });
 	initAgentControls();
 	for (let set = 1; set <= gNumSets; set++) {
+		initWeeklySchedule(set);
 		$(`#moveSetL${set}`).click(function (e) {
 			swapSets(set, set - 1);
 			$("#tabs").tabs("option", "active", set - 2);
@@ -235,6 +236,78 @@ function updatePasswordPageOptions(set) {
 	$(`#passwordPageOpts${set}`).css("display", show ? "" : "none");
 }
 
+function initWeeklySchedule(set) {
+	const days = getElement(`days${set}`);
+	const template = days.firstElementChild;
+	days.replaceChildren();
+	const names = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+	for (const day of [1, 2, 3, 4, 5, 6, 0]) {
+		const row = template.cloneNode(true);
+		row.dataset.day = day;
+		const name = browser.i18n.getMessage(names[day]);
+		row.querySelector("span").textContent = name;
+		row.querySelector("input[type=checkbox]").id = `day${day}${set}`;
+		row.querySelector("select").setAttribute("aria-label", browser.i18n.getMessage("dayModeLabel", name));
+		row.querySelector(".day-periods").setAttribute("aria-label", browser.i18n.getMessage("dayTimesLabel", name));
+		days.append(row);
+	}
+	days.addEventListener("change", () => updateWeeklySchedule(set));
+	getElement(`weeklySchedule${set}`).addEventListener("change", () => updateWeeklySchedule(set));
+}
+
+function updateWeeklySchedule(set) {
+	const enabled = getElement(`weeklySchedule${set}`).checked;
+	const days = getElement(`days${set}`);
+	days.classList.toggle("by-weekday", enabled);
+	getElement(`weeklyHint${set}`).hidden = !enabled;
+	for (const row of days.children) {
+		const day = row.querySelector("input[type=checkbox]");
+		const mode = row.querySelector("select");
+		const times = row.querySelector(".day-periods");
+		mode.hidden = !enabled;
+		mode.disabled = !enabled || day.disabled || !day.checked;
+		times.hidden = !enabled || (mode.value != "block" && mode.value != "allow");
+		times.disabled = times.hidden || mode.disabled;
+	}
+}
+
+function readWeeklySchedule(set) {
+	const rules = {};
+	for (const row of getElement(`days${set}`).children) {
+		const mode = row.querySelector("select").value;
+		if (mode == "shared") continue;
+		const rule = { mode };
+		if (mode != "all") {
+			const value = row.querySelector(".day-periods").value;
+			rule.times = parseScheduleTimes(value) ?? value;
+		}
+		rules[row.dataset.day] = rule;
+	}
+	return { enabled: getElement(`weeklySchedule${set}`).checked, rules };
+}
+
+function writeWeeklySchedule(set, schedule) {
+	getElement(`weeklySchedule${set}`).checked = schedule.enabled;
+	for (const row of getElement(`days${set}`).children) {
+		const rule = schedule.rules[row.dataset.day];
+		row.querySelector("select").value = rule?.mode ?? "shared";
+		row.querySelector(".day-periods").value = (rule?.times ?? "").replace(/\b(\d{2})(\d{2})\b/g, "$1:$2");
+	}
+	updateWeeklySchedule(set);
+}
+
+function invalidScheduleField(set) {
+	const shared = getElement(`times${set}`);
+	if (parseScheduleTimes(shared.value) === null) return shared;
+	for (const row of getElement(`days${set}`).children) {
+		const field = row.querySelector(".day-periods");
+		if (field.disabled) continue;
+		const times = parseScheduleTimes(field.value);
+		if (times === null || (row.querySelector("select").value == "allow" && !times)) return field;
+	}
+	return null;
+}
+
 // Save options to local storage (returns true if success)
 //
 function saveOptions(event) {
@@ -243,7 +316,6 @@ function saveOptions(event) {
 	// Check format for text fields in block sets
 	for (let set = 1; set <= gNumSets; set++) {
 		// Get field values
-		let times = $(`#times${set}`).val();
 		let limitMins = $(`#limitMins${set}`).val();
 		let limitOffset = $(`#limitOffset${set}`).val();
 		let delaySecs = $(`#delaySecs${set}`).val();
@@ -254,10 +326,11 @@ function saveOptions(event) {
 		let blockURL = $(`#blockURL${set}`).val();
 
 		// Check field values
-		if (!checkTimePeriodsFormat(times)) {
+		const invalid = invalidScheduleField(set);
+		if (invalid) {
 			$("#tabs").tabs("option", "active", (set - 1));
-			$(`#times${set}`).focus();
-			$("#alertBadTimes").dialog("open");
+			invalid.focus();
+			$("#alertBadSchedule").dialog("open");
 			return false;
 		}
 		if (!checkPosNumberFormat(limitMins)) {
@@ -432,8 +505,9 @@ function saveOptions(event) {
 				options[`referRE${set}`] = regexps.refer;
 				options[`keywordRE${set}`] = regexps.keyword;
 			} else if (name == "times") {
-				let times = cleanTimePeriods(getElement(`${id}${set}`).value);
-				options[`${name}${set}`] = times;
+				options[`${name}${set}`] = parseScheduleTimes(getElement(`${id}${set}`).value);
+			} else if (name == "weeklySchedule") {
+				options[`${name}${set}`] = readWeeklySchedule(set);
 			} else if (name == "conjMode") {
 				options[`${name}${set}`] = getElement(`${id}${set}`).selectedIndex == 1;
 			} else if (type == "boolean") {
@@ -575,8 +649,6 @@ function retrieveOptions() {
 
 			// Get options
 			let timedata = options[`timedata${set}`];
-			let times = options[`times${set}`];
-			let minPeriods = getMinPeriods(times);
 			let limitMins = options[`limitMins${set}`];
 			let limitPeriod = options[`limitPeriod${set}`];
 			let limitOffset = options[`limitOffset${set}`];
@@ -591,15 +663,7 @@ function retrieveOptions() {
 			let onSelectedDay = days[timedate.getDay()];
 
 			// Check time periods
-			let withinTimePeriods = false;
-			if (onSelectedDay && times) {
-				// Check each time period in turn
-				for (let mp of minPeriods) {
-					if (mins >= mp.start && mins < mp.end) {
-						withinTimePeriods = true;
-					}
-				}
-			}
+			const withinTimePeriods = isInDayPeriods(getWeeklyPeriods(options, set).blocked, timedate);
 
 			// Check time limit
 			let secsRollover = rollover ? timedata[5] : 0;
@@ -641,6 +705,8 @@ function retrieveOptions() {
 				// Set component value
 				if (name == "sites") {
 					getElement(`${id}${set}`).value = val.replace(/\s+/g, "\n");
+				} else if (name == "weeklySchedule") {
+					writeWeeklySchedule(set, val);
 				} else if (name == "conjMode") {
 					getElement(`${id}${set}`).selectedIndex = val ? 1 : 0;
 				} else if (type == "boolean") {
@@ -847,8 +913,10 @@ function compileExportOptions(passwords) {
 				let sites = cleanSites(getElement(`${id}${set}`).value, sortSites);
 				options[`${name}${set}`] = sites;
 			} else if (name == "times") {
-				let times = cleanTimePeriods(getElement(`${id}${set}`).value);
-				options[`${name}${set}`] = times;
+				const value = getElement(`${id}${set}`).value;
+				options[`${name}${set}`] = parseScheduleTimes(value) ?? value;
+			} else if (name == "weeklySchedule") {
+				options[`${name}${set}`] = readWeeklySchedule(set);
 			} else if (name == "conjMode") {
 				options[`${name}${set}`] = getElement(`${id}${set}`).selectedIndex == 1;
 			} else if (type == "boolean") {
@@ -899,6 +967,8 @@ function applyImportOptions(options) {
 				// Set component value
 				if (name == "sites") {
 					getElement(`${id}${set}`).value = val.replace(/\s+/g, "\n");
+				} else if (name == "weeklySchedule") {
+					writeWeeklySchedule(set, val);
 				} else if (name == "conjMode") {
 					getElement(`${id}${set}`).selectedIndex = val ? 1 : 0;
 				} else if (type == "boolean") {
@@ -970,6 +1040,8 @@ function exportOptions() {
 		let value = options[option];
 		if (/^days\d+$/.test(option)) {
 			lines.push(option + "=" + encodeDays(value) + "\n");
+		} else if (/^weeklySchedule\d+$/.test(option)) {
+			lines.push(option + "=" + JSON.stringify(value) + "\n");
 		} else {
 			lines.push(option + "=" + value + "\n");
 		}
@@ -1016,6 +1088,13 @@ function importOptions() {
 				let value = results[2];
 				if (/^days\d+$/.test(option)) {
 					options[option] = decodeDays(value);
+				} else if (/^weeklySchedule\d+$/.test(option)) {
+					try {
+						options[option] = JSON.parse(value);
+					} catch {
+						$("#alertImportError").dialog("open");
+						return;
+					}
 				} else if (/^(true|false)$/.test(value)) {
 					options[option] = isTrue(value);
 				} else {
@@ -1135,7 +1214,11 @@ function swapSetOptions(set1, set2) {
 		let id = PER_SET_OPTIONS[name].id;
 
 		// Swap component values and enabled/disabled states
-		if (name == "conjMode") {
+		if (name == "weeklySchedule") {
+			const first = readWeeklySchedule(set1);
+			writeWeeklySchedule(set1, readWeeklySchedule(set2));
+			writeWeeklySchedule(set2, first);
+		} else if (name == "conjMode") {
 			let comp1 = getElement(`${id}${set1}`);
 			let comp2 = getElement(`${id}${set2}`);
 			let index = comp1.selectedIndex;
@@ -1179,7 +1262,9 @@ function resetSetOptions(set) {
 		let val = PER_SET_OPTIONS[name].def;
 
 		// Set component value
-		if (name == "conjMode") {
+		if (name == "weeklySchedule") {
+			writeWeeklySchedule(set, val);
+		} else if (name == "conjMode") {
 			getElement(`${id}${set}`).selectedIndex = val ? 1 : 0;
 		} else if (type == "boolean") {
 			getElement(`${id}${set}`).checked = val;
@@ -1231,6 +1316,7 @@ function disableSetOptions(set, disabled) {
 	}
 
 	gSetDisabled[set] = disabled;
+	updateWeeklySchedule(set);
 }
 
 // Disable general options
