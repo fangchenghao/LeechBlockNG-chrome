@@ -106,6 +106,12 @@ test("reloading with open tabs retires old listeners and restores blocking on na
 		window.dispatchEvent(new Event("blur"));
 	});
 	await observer.waitForFunction(() => window.focusReports.slice(-2).join() === "true,false");
+
+	// Navigate as the worker restarts. The rule applies on this first visit even
+	// when Chrome delivers the content script's messages before its tab events.
+	const nextWorkerClosed = context.serviceWorkers()[0].waitForEvent("close");
+	await cdp.send("Extensions.loadUnpacked", { path: extension });
+	await nextWorkerClosed;
 	await site.goto("http://" + videoHost + "/").catch(error => {
 		if (!error.message.includes("ERR_ABORTED")) throw error;
 	});

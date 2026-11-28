@@ -19,11 +19,7 @@ var gAlert;
 // Notify background script that page has loaded
 //
 function notifyLoaded() {
-	// Register that this script has now loaded
-	sendPageMessage({ type: "loaded", url: document.URL });
-
-	// Send URL of referring page to background script
-	sendPageMessage({ type: "referrer", referrer: document.referrer });
+	sendPageMessage({ type: "loaded", url: document.URL, referrer: document.referrer });
 }
 
 // Update timer
@@ -211,6 +207,8 @@ const listenerOptions = { signal: pageLifetime.signal };
 window.addEventListener("focus", onFocus, listenerOptions);
 window.addEventListener("blur", onBlur, listenerOptions);
 window.addEventListener("pagehide", onPageHide, listenerOptions);
+window.addEventListener("load", () => sendPageMessage({ type: "page-ready" }),
+	{ once: true, signal: pageLifetime.signal });
 pageLifetime.signal.addEventListener("abort", onPageHide, { once: true });
 
 notifyLoaded();

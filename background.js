@@ -1614,6 +1614,9 @@ function handleMessage(message, sender, sendResponse) {
 		return;
 	}
 
+	// A page message may be the first event to wake a fresh service worker.
+	if (sender.tab?.id != null) initTab(sender.tab.id);
+
 	//log("handleMessage: " + sender.tab.id + " " + message.type);
 
 	switch (message.type) {
@@ -1652,11 +1655,22 @@ function handleMessage(message, sender, sendResponse) {
 			gTabs[sender.tab.id].focused = message.focus;
 			break;
 
-		case "loaded":
+		case "loaded": {
 			// Register that content script has been loaded
-			gTabs[sender.tab.id].loaded = true;
-			gTabs[sender.tab.id].loadedTime = Date.now();
-			gTabs[sender.tab.id].url = getCleanURL(message.url);
+			const tab = gTabs[sender.tab.id];
+			tab.loaded = true;
+			tab.loadedTime = Date.now();
+			tab.url = getCleanURL(message.url);
+			if (typeof message.referrer === "string") tab.referrer = message.referrer;
+			break;
+		}
+
+		case "page-ready":
+			// A new document can finish navigating before Chrome starts this worker.
+			// Replay its first check with the saved rules, just like tabs.onUpdated.
+			if (!gGotOptions && sender.tab && sender.tab.url === sender.url) {
+				pendingPageLoads.set(sender.tab.id, sender.tab);
+			}
 			break;
 
 		case "lockdown":
@@ -1689,7 +1703,7 @@ function handleMessage(message, sender, sendResponse) {
 			break;
 
 		case "referrer":
-			// URL of referring page received
+			// Older page scripts sent the referrer separately.
 			gTabs[sender.tab.id].referrer = message.referrer;
 			break;
 
@@ -1717,7 +1731,7 @@ function handleTabCreated(tab) {
 
 	initTab(tab.id);
 
-	if (tab.openerTabId) {
+	if (gTabs[tab.openerTabId]) {
 		// Inherit properties from opener tab
 		gTabs[tab.id].allowedHost = gTabs[tab.openerTabId].allowedHost;
 		gTabs[tab.id].allowedPath = gTabs[tab.openerTabId].allowedPath;
