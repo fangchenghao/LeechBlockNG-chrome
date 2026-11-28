@@ -141,7 +141,6 @@
 				await chrome.storage.local.set({ agentProfileId: profile });
 			}
 			let connection = chrome.runtime.connectNative(host);
-			port = connection;
 			connection.onMessage.addListener(async message => {
 				if (connection !== port) return;
 				if (message.ready === true) {
@@ -161,16 +160,24 @@
 				retry();
 			});
 			connection.postMessage({ protocol: 1, profile });
-		} catch {
-			retry();
+			port = connection;
+		} catch (error) {
+			if (!isStoppedWorker(error)) {
+				reportWorkerError(error);
+				await retry();
+			}
 		} finally {
 			connecting = false;
 		}
 	}
 
 	async function retry() {
-		if (await chrome.permissions.contains(permission)) {
-			chrome.alarms.create(retryAlarm, { delayInMinutes: 1 });
+		try {
+			if (await chrome.permissions.contains(permission) && !port) {
+				await chrome.alarms.create(retryAlarm, { delayInMinutes: 1 });
+			}
+		} catch (error) {
+			reportWorkerError(error);
 		}
 	}
 
@@ -190,7 +197,7 @@
 		port = null;
 		ready = false;
 		previous?.disconnect();
-		chrome.alarms.clear(retryAlarm);
+		chrome.alarms.clear(retryAlarm).catch(reportWorkerError);
 		informOptions();
 	});
 	chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === retryAlarm) connect(); });

@@ -8,6 +8,7 @@ var gTickerID;
 var gTickerSecs = 1; // update every second by default
 
 gTickerID = window.setInterval(onInterval, gTickerSecs * 1000);
+pageLifetime.signal.addEventListener("abort", () => window.clearInterval(gTickerID), { once: true });
 
 browser.runtime.onMessage.addListener(handleMessage);
 
@@ -31,5 +32,9 @@ function handleMessage(message, sender, sendResponse) {
 }
 
 function onInterval() {
-	browser.runtime.sendMessage({ type: "tick" });
+	sendPageMessage({ type: "tick" }).catch(error => {
+		// The next tick wakes the replacement worker if this one stopped in transit.
+		if (error?.message !== "Could not establish connection. Receiving end does not exist." &&
+				error?.message !== "No SW") console.error("[LBNG]", error);
+	});
 }

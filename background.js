@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 importScripts("common.js");
+importScripts("worker-lifecycle.js");
 importScripts("agent-rules.js");
 
 const browser = chrome;
@@ -101,7 +102,7 @@ function refreshMenus() {
 		return; // no support for menus!
 	}
 
-	browser.contextMenus.removeAll();
+	browser.contextMenus.removeAll()?.catch(reportWorkerError);
 
 	let context = gOptions["contextMenu"] ? "all" : "action";
 
@@ -183,10 +184,9 @@ function refreshMenus() {
 // Refresh ticker for updates
 //
 function refreshTicker() {
-	let processTabsSecs = +gOptions["processTabsSecs"];
-	
-	// Send message to ticker (offscreen document)
-	browser.runtime.sendMessage({ type: "ticker", tickerSecs: processTabsSecs });
+	return createTicker().then(() => browser.runtime.sendMessage({
+		type: "ticker", tickerSecs: gGotOptions ? +gOptions["processTabsSecs"] : 1
+	})).catch(reportWorkerError);
 }
 
 // Retrieve options from storage
@@ -704,13 +704,13 @@ function checkTab(id, isBeforeNav, isRepeat) {
 					}
 					if (closeTab) {
 						// Close tab
-						browser.tabs.remove(id);
+						browser.tabs.remove(id).catch(reportWorkerError);
 					} else if (applyFilter) {
 						gTabs[id].filterSet = set;
 
 						// Mute tab if option selected
 						if (filterMute) {
-							browser.tabs.update(id, { "muted": true });
+							browser.tabs.update(id, { "muted": true }).catch(reportWorkerError);
 						}
 
 						// Send message to tab
@@ -728,7 +728,7 @@ function checkTab(id, isBeforeNav, isRepeat) {
 
 						if (browser.history && addHistory && !isInternalPage) {
 							// Add blocked page to browser history
-							browser.history.addUrl({ url: pageURLWithHash });
+							browser.history.addUrl({ url: pageURLWithHash }).catch(reportWorkerError);
 						}
 
 						// Get final URL for block page
@@ -738,7 +738,7 @@ function checkTab(id, isBeforeNav, isRepeat) {
 								.replace(/\$U/g, pageURLWithHash);
 
 						// Redirect page
-						browser.tabs.update(id, { url: blockURL });
+						browser.tabs.update(id, { url: blockURL }).catch(reportWorkerError);
 					}
 				}
 
@@ -770,7 +770,7 @@ function checkTab(id, isBeforeNav, isRepeat) {
 
 				// Unmute tab if option selected
 				if (filterMute) {
-					browser.tabs.update(id, { "muted": false });
+					browser.tabs.update(id, { "muted": false }).catch(reportWorkerError);
 				}
 
 				// Send message to tab
@@ -1042,10 +1042,10 @@ function updateTimer(id) {
 	// Set tooltip
 	if (!gIsAndroid) {
 		if (secsLeft == Infinity) {
-			browser.action.setTitle({ title: "LeechBlock", tabId: id });
+			browser.action.setTitle({ title: "LeechBlock", tabId: id }).catch(reportWorkerError);
 		} else {
 			let title = "LeechBlock [" + formatTime(secsLeft) + "]"
-			browser.action.setTitle({ title: title, tabId: id });
+			browser.action.setTitle({ title: title, tabId: id }).catch(reportWorkerError);
 		}
 	}
 
@@ -1054,10 +1054,10 @@ function updateTimer(id) {
 		let m = Math.floor(secsLeft / 60);
 		let s = Math.floor(secsLeft) % 60;
 		let text = m + ":" + ((s < 10) ? "0" + s : s);
-		browser.action.setBadgeBackgroundColor({ color: "#666" });
-		browser.action.setBadgeText({ text: text, tabId: id });
+		browser.action.setBadgeBackgroundColor({ color: "#666" }).catch(reportWorkerError);
+		browser.action.setBadgeText({ text: text, tabId: id }).catch(reportWorkerError);
 	} else {
-		browser.action.setBadgeText({ text: "", tabId: id });
+		browser.action.setBadgeText({ text: "", tabId: id }).catch(reportWorkerError);
 	}
 }
 
@@ -1076,10 +1076,10 @@ function updateIcon() {
 
 	// Change icon only if override status has changed
 	if (!gOverrideIcon && overrideEndTime > now) {
-		browser.action.setIcon({ path: OVERRIDE_ICON });
+		browser.action.setIcon({ path: OVERRIDE_ICON }).catch(reportWorkerError);
 		gOverrideIcon = true;
 	} else if (gOverrideIcon && overrideEndTime <= now) {
-		browser.action.setIcon({ path: DEFAULT_ICON });
+		browser.action.setIcon({ path: DEFAULT_ICON }).catch(reportWorkerError);
 		gOverrideIcon = false;
 	}
 }
@@ -1349,20 +1349,20 @@ function openExtensionPage(url) {
 	function onGot(tabs) {
 		if (tabs.length > 0) {
 			// Bring tab to front
-			browser.tabs.update(tabs[0].id, { active: true });
+			browser.tabs.update(tabs[0].id, { active: true }).catch(reportWorkerError);
 			if (browser.windows) {
 				// Bring window to front
-				browser.windows.update(tabs[0].windowId, { focused: true });
+				browser.windows.update(tabs[0].windowId, { focused: true }).catch(reportWorkerError);
 			}
 		} else {
 			// Create new tab
-			browser.tabs.create({ url: fullURL });
+			browser.tabs.create({ url: fullURL }).catch(reportWorkerError);
 		}
 	}
 
 	function onError(error) {
 		// Create new tab
-		browser.tabs.create({ url: fullURL });
+		browser.tabs.create({ url: fullURL }).catch(reportWorkerError);
 	}
 }
 
@@ -1396,7 +1396,7 @@ function allowBlockedPage(id, url, set, autoLoad) {
 
 	if (autoLoad) {
 		// Redirect page
-		browser.tabs.update(id, { url: url });
+		browser.tabs.update(id, { url: url }).catch(reportWorkerError);
 	}
 }
 
@@ -1634,7 +1634,7 @@ function handleMessage(message, sender, sendResponse) {
 
 		case "close":
 			// Close tab requested
-			browser.tabs.remove(sender.tab.id);
+			browser.tabs.remove(sender.tab.id).catch(reportWorkerError);
 			break;
 
 		case "delayed":
@@ -1814,7 +1814,7 @@ function handleTabRemoved(tabId, removeInfo) {
 
 	// If extension page closed, activate previously active tab
 	if (gTabs[tabId] && gTabs[tabId].url.startsWith(EXTENSION_URL)) {
-		browser.tabs.update(gPrevActiveTabId, { active: true });
+		browser.tabs.update(gPrevActiveTabId, { active: true }).catch(reportWorkerError);
 	}
 
 	if (gTabs[tabId]) {
@@ -1869,15 +1869,11 @@ function handleTick() {
 }
 
 function onAlarm(alarmInfo) {
-	//log("onAlarm: " + alarmInfo.name);
-}
-
-async function createTicker() {
-	await browser.offscreen.createDocument({
-		url: browser.runtime.getURL("ticker.html"),
-		reasons: [ browser.offscreen.Reason.WORKERS ],
-		justification: "Ticker needs to run in offscreen document"
-	});
+	// Recover if the offscreen document disappeared while this worker was alive.
+	if (alarmInfo.name === "Alarm1") {
+		if (!gGotOptions) retrieveOptions();
+		refreshTicker();
+	}
 }
 
 /*** STARTUP CODE BEGINS HERE ***/
@@ -1885,11 +1881,11 @@ async function createTicker() {
 checkManagedStorage();
 
 browser.runtime.getPlatformInfo().then(
-	function (info) { gIsAndroid = (info.os == "android"); }
+	function (info) { gIsAndroid = (info.os == "android"); }, reportWorkerError
 );
 
 let localePath = browser.i18n.getMessage("localePath");
-browser.action.setPopup({ popup: localePath + "popup.html" });
+browser.action.setPopup({ popup: localePath + "popup.html" }).catch(reportWorkerError);
 
 if (browser.contextMenus) {
 	browser.contextMenus.onClicked.addListener(handleMenuClick);
@@ -1912,7 +1908,7 @@ if (browser.windows) {
 	//browser.windows.onFocusChanged.addListener(handleWinFocused);
 }
 
-createTicker();
+refreshTicker();
 
 // Use alarms to keep background script alive and ticker ticking...
 let now = Date.now();
@@ -1921,6 +1917,6 @@ for (let alarm = 1; alarm <= 6; alarm++) {
 		when: now + (alarm * 10000),
 		periodInMinutes: 1
 	};
-	browser.alarms.create(`Alarm${alarm}`, alarmInfo);
+	browser.alarms.create(`Alarm${alarm}`, alarmInfo)?.catch(reportWorkerError);
 }
 browser.alarms.onAlarm.addListener(onAlarm);
