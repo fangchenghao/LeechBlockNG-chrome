@@ -50,12 +50,12 @@
 			"matches": ["<all_urls>"],
 			"exclude_matches": ["*://*/*lb-custom*"],
 			"css": ["content.css"],
-			"js": ["content.js"],
+			"js": ["page-messaging.js", "content.js"],
 			"run_at": "document_start"
 		},
 		{
 			"matches": ["*://*/*lb-custom*"],
-			"js": ["blocked.js"]
+			"js": ["page-messaging.js", "blocked.js"]
 		}
 	],
 
@@ -110,6 +110,6 @@
 		"matches": ["http://*/*", "https://*/*"]
 	}],
 
-	"version": "1.8.0.5"
+	"version": "1.8.0.6"
 
 }

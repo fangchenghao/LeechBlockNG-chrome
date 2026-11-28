@@ -2,8 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const browser = chrome;
-
 var gBlockedURL;
 var gBlockedSet;
 var gHashCode;
@@ -150,7 +148,7 @@ function onCountdownTimer(countdown) {
 			blockedURL: gBlockedURL,
 			blockedSet: gBlockedSet
 		};
-		browser.runtime.sendMessage(message);
+		sendPageMessage(message);
 	}
 }
 
@@ -165,7 +163,7 @@ function onSubmitPassword() {
 			blockedURL: gBlockedURL,
 			blockedSet: gBlockedSet
 		};
-		browser.runtime.sendMessage(message);
+		sendPageMessage(message);
 	} else {
 		// Clear input field and flash background
 		passwordInput.value = "";
@@ -183,4 +181,4 @@ function reloadBlockedPage() {
 }
 
 // Request block info from extension
-browser.runtime.sendMessage({ type: "blocked" }).then(processBlockInfo);
+sendPageMessage({ type: "blocked" }).then(processBlockInfo);

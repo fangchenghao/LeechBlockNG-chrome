@@ -20,10 +20,10 @@ var gAlert;
 //
 function notifyLoaded() {
 	// Register that this script has now loaded
-	browser.runtime.sendMessage({ type: "loaded", url: document.URL });
+	sendPageMessage({ type: "loaded", url: document.URL });
 
 	// Send URL of referring page to background script
-	browser.runtime.sendMessage({ type: "referrer", referrer: document.referrer });
+	sendPageMessage({ type: "referrer", referrer: document.referrer });
 }
 
 // Update timer
@@ -186,11 +186,11 @@ function handleMessage(message, sender, sendResponse) {
 }
 
 function onFocus(event) {
-	browser.runtime.sendMessage({ type: "focus", focus: true });
+	sendPageMessage({ type: "focus", focus: true });
 }
 
 function onBlur(event) {
-	browser.runtime.sendMessage({ type: "focus", focus: false });
+	sendPageMessage({ type: "focus", focus: false });
 }
 
 function onPageHide(event) {
@@ -207,8 +207,10 @@ function onPageHide(event) {
 
 browser.runtime.onMessage.addListener(handleMessage);
 
-notifyLoaded();
+const listenerOptions = { signal: pageLifetime.signal };
+window.addEventListener("focus", onFocus, listenerOptions);
+window.addEventListener("blur", onBlur, listenerOptions);
+window.addEventListener("pagehide", onPageHide, listenerOptions);
+pageLifetime.signal.addEventListener("abort", onPageHide, { once: true });
 
-window.addEventListener("focus", onFocus);
-window.addEventListener("blur", onBlur);
-window.addEventListener("pagehide", onPageHide);
+notifyLoaded();

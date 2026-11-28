@@ -12,7 +12,7 @@
 
 要沿用原版规则，可在原版的通用设置中导出文本文件，在中文版的「通用设置 → 导出与导入」中导入，然后点击「保存设置」。
 
-本地开发时，在此目录执行 `git pull --ff-only` 获取更新，再到 `chrome://extensions` 点击本扩展的「重新加载」。商店安装的扩展按各自的扩展 ID 接收更新。[Chrome 更新说明](https://developer.chrome.com/docs/webstore/update)
+本地开发时，在此目录执行 `git pull --ff-only` 获取更新，再到 `chrome://extensions` 点击本扩展的「重新加载」。更新前已打开的网页需要刷新一次，才能用上新版网页脚本。商店安装的扩展按各自的扩展 ID 接收更新。[Chrome 更新说明](https://developer.chrome.com/docs/webstore/update)
 
 更改界面文字后，可运行 `python3 tests/test_localization.py` 检查翻译键、变量占位符和下拉选项的存储值。
 
